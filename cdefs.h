@@ -7,7 +7,7 @@
   To have them declared static, define STATIC=static on the cc
   command line.
 */
-#ifdef MY_DEFS                  // HiTech's XAC cmd line is small
+#ifdef MY_DEFS // HiTech's XAC cmd line is small
 #define STATIC static
 #else // MY_DEFS
 #ifndef STATIC
