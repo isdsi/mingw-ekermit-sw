@@ -86,7 +86,7 @@
 #define NUL '\0' /* Null */
 #define SOH 001  /* Start of header */
 #define LF 012   /* Linefeed */
-#define CR 015   /* Carriage Return */
+#define CRE 015   /* Carriage Return */
 #define SO 016   /* Shift Out */
 #define SI 017   /* Shift In */
 #define DLE 020  /* Datalink Escape */
@@ -215,6 +215,9 @@
 /* Kermit module return codes */
 
 #define X_ERROR -1 /* Fatal error */
+#ifdef X_OK
+#undef X_OK
+#endif /* X_OK */
 #define X_OK 0     /* OK, no action needed */
 #define X_FILE 1   /* Filename received */
 #define X_DATA 2   /* File data received */

@@ -1,0 +1,54 @@
+16:35:37.573 DEBUG LOG OPEN: debug.log
+16:35:37.573 MAIN Initializing...
+16:35:37.573 MAIN SIMULATED ERROR RATE=0
+16:35:37.577 MAIN action=1
+16:35:37.577 KERMIT ---------------------- version[EKSW-0.94]
+16:35:37.577   fc=0
+16:35:37.577   state=0
+16:35:37.577   zincnt=0
+16:35:37.577   k->wslots=0
+16:35:37.577 SHOW_SSLOTS
+16:35:37.577 FREE_RSLOT slot=0
+16:35:37.577   seq=0
+16:35:37.577 FREE_SSLOT slot=0
+16:35:37.577   seq=0
+16:35:37.577 FREE_RSLOT slot=1
+16:35:37.577   seq=0
+16:35:37.577 FREE_SSLOT slot=1
+16:35:37.577   seq=0
+16:35:37.577 FREE_RSLOT slot=2
+16:35:37.577   seq=0
+16:35:37.577 FREE_SSLOT slot=2
+16:35:37.577   seq=0
+16:35:37.577 MAIN K_INIT kermit return status=0
+16:35:37.577 KERMIT ---------------------- version[EKSW-0.94]
+16:35:37.577   fc=6
+16:35:37.577   state=1
+16:35:37.577   zincnt=0
+16:35:37.577   k->wslots=3
+16:35:37.577 SHOW_SSLOTS
+16:35:37.577   slot=00 seq=-1 flg=0 len=   0 crc=    0 pwi=
+16:35:37.577   slot=01 seq=-1 flg=0 len=   0 crc=    0 pwi=
+16:35:37.577   slot=02 seq=-1 flg=0 len=   0 crc=    0 pwi=
+16:35:37.577 RPAR capas=14
+16:35:37.577   wslots=3
+16:35:37.577 GET_SSLOT slot=0
+16:35:37.577 sending S pkt s_seq=0
+16:35:37.577   s_slot=0
+16:35:37.577 SPKT typ=[S]
+16:35:37.577   seq=0
+16:35:37.577   len=13
+16:35:37.577 SPKT k->s_seq=0
+16:35:37.577 SPKT k->s_pw[seq]=0
+16:35:37.577 GET_SSLOT slot=0
+16:35:37.577 SPKT opktlen=19
+16:35:37.577 TX_DATA write n==19
+16:35:37.581 TX_DATA write x==19
+16:35:37.581 SPKT txd retc=0
+16:35:37.581 MAIN -------------- loop=1
+16:35:37.581 ok2rxd=1
+16:35:37.581 READPKT ttyfd=180
+16:35:37.581   unused len=1000
+16:35:37.581   used k->r_maxlen=150
+16:35:37.581   k->r_timo=5
+16:35:37.581   ttyfd=180

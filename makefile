@@ -6,6 +6,7 @@
 #  For license see kermit.c
 
 OBJS= main.o kermit.o unixio.o
+OBJSWIN= main.o kermit.o windowsio.o
 EK = makewhat
 ALL = $(EK)
 
@@ -21,6 +22,8 @@ lin:
 
 eksw: $(OBJS)
 	$(CC) $(CFLAGS) -o eksw $(OBJS)
+ekswwin: $(OBJSWIN)
+	$(CC) $(CFLAGS) -o ekswwin $(OBJSWIN)
 
 #Dependencies
 
@@ -29,6 +32,8 @@ main.o: main.c cdefs.h debug.h kermit.h platform.h
 kermit.o: kermit.c cdefs.h debug.h kermit.h
 
 unixio.o: unixio.c cdefs.h debug.h platform.h kermit.h
+
+windowsio.o: windowsio.c cdefs.h debug.h platform.h kermit.h
 
 #Targets
 
@@ -71,6 +76,9 @@ gccminrod:
 hp:
 	make "SHELL=/usr/bin/sh" CC=/opt/ansic/bin/cc CC2=/opt/ansic/bin/cc \
 	eksw "CFLAGS=-DHPUX -Aa"
+
+gccwin:
+	make "CC=gcc" "CC2=gcc" "CFLAGS=-DDEBUG -DWINDOWS -O0 -g" ekswwin
 
 #To get profile, build this target, run it, then "gprof ./eksw > file".
 gprof:

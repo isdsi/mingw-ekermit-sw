@@ -1,0 +1,58 @@
+16:34:46.500 DEBUG LOG OPEN: debug.log
+16:35:01.024 MAIN Initializing...
+16:35:01.024 MAIN SIMULATED ERROR RATE=0
+16:35:01.024 MAIN action=3
+16:35:01.024 KERMIT ---------------------- version[EKSW-0.94]
+16:35:01.024   fc=0
+16:35:01.024   state=0
+16:35:01.024   zincnt=0
+16:35:01.024   k->wslots=0
+16:35:01.024 SHOW_SSLOTS
+16:35:01.024 FREE_RSLOT slot=0
+16:35:01.024   seq=0
+16:35:01.024 FREE_SSLOT slot=0
+16:35:01.024   seq=0
+16:35:01.024 FREE_RSLOT slot=1
+16:35:01.025   seq=0
+16:35:01.025 FREE_SSLOT slot=1
+16:35:01.025   seq=0
+16:35:01.025 FREE_RSLOT slot=2
+16:35:01.025   seq=0
+16:35:01.025 FREE_SSLOT slot=2
+16:35:01.025   seq=0
+16:35:01.025 MAIN K_INIT kermit return status=0
+16:35:01.025 KERMIT ---------------------- version[EKSW-0.94]
+16:35:01.025   fc=7
+16:35:01.025   state=1
+16:35:01.025   zincnt=0
+16:35:01.025   k->wslots=3
+16:35:01.025 SHOW_SSLOTS
+16:35:01.025   slot=00 seq=-1 flg=0 len=   0 crc=    0 pwi=
+16:35:01.025   slot=01 seq=-1 flg=0 len=   0 crc=    0 pwi=
+16:35:01.026   slot=02 seq=-1 flg=0 len=   0 crc=    0 pwi=
+16:35:01.026 function code == K_GET fc=7
+16:35:01.026 before encstr k->obuf[./receiver/file.txt]
+16:35:01.026 GETPKT k->s_first=1
+16:35:01.026 GETPKT first state=1
+16:35:01.026   first c=[.]
+16:35:01.026 after encstr k->xdata[./receiver/file.txt]
+16:35:01.026 GET_SSLOT slot=0
+16:35:01.026 K_GET sending R pkt s_seq=0
+16:35:01.026 SPKT typ=[R]
+16:35:01.026   seq=0
+16:35:01.026   len=-1
+16:35:01.027 SPKT calc len=19
+16:35:01.027 SPKT k->s_seq=0
+16:35:01.027 SPKT k->s_pw[seq]=0
+16:35:01.027 GET_SSLOT slot=0
+16:35:01.027 SPKT opktlen=25
+16:35:01.027 TX_DATA write n==25
+16:35:01.028 TX_DATA write x==25
+16:35:01.028 SPKT txd retc=0
+16:35:01.028 MAIN -------------- loop=1
+16:35:01.028 ok2rxd=1
+16:35:01.028 READPKT ttyfd=180
+16:35:01.028   unused len=1000
+16:35:01.028   used k->r_maxlen=150
+16:35:01.028   k->r_timo=5
+16:35:01.028   ttyfd=180

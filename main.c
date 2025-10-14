@@ -24,6 +24,11 @@ typedef unsigned char uchar;
 #include <ctype.h>  // for isdigit()
 #include <errno.h>
 #endif /* __linux */
+#ifdef WINDOWS
+#include <stdlib.h>
+#include <ctype.h>
+#include <errno.h>
+#endif /* __linux */
 
 // handle name clash
 #ifdef X_OK
@@ -67,7 +72,9 @@ ULONG fileinfo(struct k_data *, UCHAR *, UCHAR *, int, short *, short);
 
 extern UCHAR o_buf[]; /* Must be defined in io.c */
 extern UCHAR i_buf[]; /* Must be defined in io.c */
+#ifdef __linux
 extern int errno;
+#endif // __linux
 
 /*
  * Data global to this module
@@ -188,7 +195,9 @@ int doarg(char c)
 #endif /* DEBUG) */
                 if (**xargv == '-')
                     break;
+                #ifdef __linux
                 errno = 0;
+                #endif // __linux
                 nfils++;
             }
             xargc++;
@@ -216,7 +225,9 @@ int doarg(char c)
 #endif /* DEBUG) */
                 if (**xargv == '-')
                     break;
+                #ifdef __linux
                 errno = 0;
+                #endif // __linux
                 x = stat(s, &statbuf);
                 if (x < 0)
                     fatal("File '", s, "' not found");

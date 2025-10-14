@@ -1,0 +1,60 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "(gdb) Launch Sender",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/ekswwin.exe",
+            "args": ["COM10", "9600", "-w", "3", "-l", "150", "-d", "-d", "-s", "./sender/file.txt"],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/sender",
+            "environment": [],
+            "externalConsole": true,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:/mingw64/bin/gdb.exe",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "C/C++: mingw32-make.exe build"
+        },
+        {
+            "name": "(gdb) Launch Receiver",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/ekswwin.exe",
+            "args": ["COM20", "9600", "-w", "3", "-l", "150", "-d", "-d", "-g", "./receiver/file.txt"],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/receiver",
+            "environment": [],
+            "externalConsole": true,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:/mingw64/bin/gdb.exe",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "C/C++: mingw32-make.exe build"
+        }           
+    ]
+}

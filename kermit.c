@@ -2273,7 +2273,7 @@ kermit(short fc,             /* Function code */
         k->what = W_RECV;          /* Default action */
         k->s_first = 1;            /* Beginning of file */
         k->r_soh = k->s_soh = SOH; /* Packet start */
-        k->r_eom = k->s_eom = CR;  /* Packet end */
+        k->r_eom = k->s_eom = CRE;  /* Packet end */
         k->s_seq = k->r_seq = 0;   /* Packet sequence number */
         k->s_cnt = 0;              /* Packet count */
         k->s_type = k->r_type = 0; /* Packet type */
