@@ -78,7 +78,7 @@ hp:
 	eksw "CFLAGS=-DHPUX -Aa"
 
 gccwin:
-	make "CC=gcc" "CC2=gcc" "CFLAGS=-DDEBUG -DWINDOWS -O0 -g" ekswwin
+	make "CC=gcc" "CC2=gcc" "CFLAGS=-DDEBUG -DDEBUG_PRINTF -DWINDOWS -O0 -g" ekswwin
 
 #To get profile, build this target, run it, then "gprof ./eksw > file".
 gprof:

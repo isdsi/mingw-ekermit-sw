@@ -6,9 +6,7 @@
                 "${workspaceFolder}/**"
             ],
             "defines": [
-                "_DEBUG",
-                "UNICODE",
-                "_UNICODE",
+                "DEBUG",
                 "WINDOWS"
             ],
             "windowsSdkVersion": "10.0.26100.0",

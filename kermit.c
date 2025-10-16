@@ -51,8 +51,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#ifdef WINDOWS
+#else
 #ifndef __linux
 #include "../include/snprintf.h"
+#endif /* __linux */
 #endif
 #endif
 
@@ -1209,6 +1212,7 @@ spkt(char typ, short seq, int len, UCHAR *data, struct k_data *k)
 #endif /* DEBUG */
 
     // debug (DB_PKT, "SPKT", &buf[1], k->opktlen);
+    debug(DB_HEX, "SPKT", buf, k->opktlen);
     retc = ((*(k->txd))(k, buf, k->opktlen)); /* Send buf == whole packet */
     debug(DB_LOG, "SPKT txd retc", 0, retc);
 

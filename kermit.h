@@ -215,9 +215,6 @@
 /* Kermit module return codes */
 
 #define X_ERROR -1 /* Fatal error */
-#ifdef X_OK
-#undef X_OK
-#endif /* X_OK */
 #define X_OK 0     /* OK, no action needed */
 #define X_FILE 1   /* Filename received */
 #define X_DATA 2   /* File data received */

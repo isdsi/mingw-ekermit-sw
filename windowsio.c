@@ -49,8 +49,6 @@
 #include <sys/file.h>
 #endif /* O_WRONLY */
 
-//#include <sys/select.h>
-//#include <termio.h> /* for settty(), gettty() args */
 #include <fcntl.h>  /* for open() args */
 #include <string.h> /* for str...() */
 
@@ -76,13 +74,12 @@ UCHAR i_buf[IBUFLEN + 8]; /* File output buffer */
  * speed. This is just one of many possible implmentation choices,
  * invisible to the Kermit protocol module.
  */
-//static int ttyfd = -1; // hComm으로 대체
+
 static HANDLE ttyfd = INVALID_HANDLE_VALUE;
 static char cCommName[MAX_PATH];
+static DWORD lastError = 0;
 static int ofile = -1;          /* File descriptors */
 static FILE *ifile = (FILE *)0; /* and pointers */
-
-//static FILE *ttyfp = 0; // hComm으로 대체
 
 void fprintf_date(FILE *fp)
 {
@@ -135,6 +132,9 @@ int dodebug(int fc, UCHAR *label, UCHAR *sval, long nval)
         //              if(label)
         //                      fprintf(stderr,"DODEBUG label=[%s]\n",label);
 
+        #ifdef DEBUG_PRINTF
+        dp = stdout;
+        #else
         if (!*label)
             dp = stderr;
         else
@@ -151,6 +151,7 @@ int dodebug(int fc, UCHAR *label, UCHAR *sval, long nval)
                 setbuf(dp, (char *)0); // cause dp to be unbuffered
             }
         }
+        #endif // DEBUG_PRINTF
         if (tdebug)
             fprintf_date(dp);
         if (*label)
@@ -239,6 +240,15 @@ int dodebug(int fc, UCHAR *label, UCHAR *sval, long nval)
                 fprintf(dp, "%02x", c);
             }
             fprintf(dp, "]\n");
+            fprintf(dp, "%s[", (char *)label);
+            for (i = 0; i < nval; i++)
+            {
+                int c = sval[i];
+                if (i > 0)
+                    fprintf(dp, " ");
+                fprintf(dp, "%c", c);
+            }
+            fprintf(dp, "]\n");
             fprintf(dp, "  i=%d, nval=%ld\n", i, nval);
         }
         else
@@ -283,17 +293,11 @@ int dodebug(int fc, UCHAR *label, UCHAR *sval, long nval)
 
 int devopen(char *ttyname, long baud)
 {
-    //static struct termios settty;
     int ret;
     int baudflag;
 
-    //ttyfp = 0;
-
     if (strcmp(ttyname, "stdin") == 0)
     {
-        //ttyfd = 0;
-        //ttyfp = stdin;
-
         // STDIN (콘솔 입력 버퍼) 열기
         ttyfd = CreateFile(
             "CONIN$",                       // 파일 이름: 콘솔 입력 장치
@@ -336,14 +340,6 @@ int devopen(char *ttyname, long baud)
         break;
     }
 
-    /*
-    if ((ttyfd = open(ttyname, O_RDWR | O_NDELAY)) < 0)
-    {
-        perror("devopen(): serial port open failed");
-        fprintf(stderr, "ttyname=\"%s\"\n", ttyname);
-        return (-1);
-    }
-    */
     sprintf_s(cCommName, MAX_PATH, "\\\\.\\%s", ttyname);
     ttyfd = CreateFile(
         cCommName,               // COM 포트 이름 (COM10 이상 시 \\\\.\\ 필요)
@@ -360,35 +356,7 @@ int devopen(char *ttyname, long baud)
         fprintf(stderr, "ttyname=\"%s\"\n", ttyname);
         return (-1);
     }
-    /*
-    settty.c_iflag = 0;
-    settty.c_oflag = 0;
-    settty.c_cflag = 0;
-    settty.c_lflag = 0;
-
-    cfmakeraw(&settty);
-
-    settty.c_cflag |= CLOCAL;   // ignore modem control lines 
-    settty.c_cflag &= ~CRTSCTS; // no flow control 
-    settty.c_cflag |= CREAD;    // added June 21, 2002 per new tty driver
-
-    cfsetispeed(&settty, baudflag);
-    cfsetospeed(&settty, baudflag);
-
-    ret = tcsetattr(ttyfd, TCSANOW, &settty);
-    if (ret < 0)
-    {
-        perror("devopen(): tcsetattr() serial port failed");
-        fprintf(stderr, "ttyname=\"%s\"\n", ttyname);
-        return (-1);
-    }
-
-    if ((ttyfp = fdopen(ttyfd, "r+")) == 0)
-    {
-        fprintf(stderr, "fdopen(ttyfd) failed\n");
-        return (-1);
-    }
-    */
+    
     DCB dcbSerialParams = {0};
     dcbSerialParams.DCBlength = sizeof(dcbSerialParams);
 
@@ -427,12 +395,6 @@ int devopen(char *ttyname, long baud)
  */
 int pktmode(short on)
 {
-    #if 0
-    if (ttyfd < 0) /* Device must be open */
-        return (0);
-    if (ttyfd == 0)
-        system(on ? "stty raw -echo" : "stty sane"); /* Crude but effective */
-    #endif
     if (ttyfd == INVALID_HANDLE_VALUE) /* Device must be open */
         return (0);
     return (1);
@@ -477,15 +439,6 @@ int devrestore(void)
  */
 int devclose(void)
 {
-    #if 0
-    if (ttyfd > 0) // ttyfd == 0 when device == "stdin"
-    {
-        fclose(ttyfp);
-        close(ttyfd); // may be superfluous
-    }
-    ttyfd = -1;
-    ttyfp = 0;
-    #endif 
     if (ttyfd != INVALID_HANDLE_VALUE) // ttyfd == 0 when device == "stdin"
     {
         CloseHandle(ttyfd); // may be superfluous
@@ -510,21 +463,6 @@ int devclose(void)
 int inchk(struct k_data *k)
 {
     int n;
-    #if 0
-    FILE *ttyfp = 0;
-
-    if (ttyfd < 0) /* Device must be open */
-        return (0);
-
-    if (ttyfd == 0)
-    {
-        ttyfp = stdin;
-    }
-    else
-    {
-    }
-    #endif
-
     if (ttyfd == INVALID_HANDLE_VALUE) /* Device must be open */
         return (0);
 
@@ -580,6 +518,9 @@ int readpkt(struct k_data *k, UCHAR *p, int len, int fc)
      * other end of the
      * connection doesn't seem to be able to break the deadlock.
      */
+#ifdef DEBUG
+    char *p2;
+#endif /* DEBUG */
 
 #ifdef F_CTRLC
     short ccn;
@@ -599,56 +540,12 @@ int readpkt(struct k_data *k, UCHAR *p, int len, int fc)
     }
     flag = n = 0; /* Init local variables */
 
-    //  p2 = (char *) p;
+#ifdef DEBUG
+    p2 = p;
+#endif /* DEBUG */
 
     while (1)
-    {
-        // x = getchar(); /* Replace this with real i/o */
-        #if 0
-        fd_set readfds;
-        int nfds = ttyfd + 1;
-        int selret;
-        struct timeval timeout;
-        struct timeval tmosv;
-
-        FD_ZERO(&readfds);
-        FD_SET(ttyfd, &readfds);
-
-        timeout.tv_sec = k->r_timo;
-        timeout.tv_usec = 0;
-        tmosv = timeout;
-
-        if ((selret = select(nfds, &readfds, 0, 0, &timeout)) < 0)
-        {
-            debug(DB_LOG, "READPKT selret", 0, selret);
-            return (-1);
-        }
-
-        if (selret == 0)
-        {
-            debug(DB_LOG, "READPKT timed out k->r_timo", 0, k->r_timo);
-            return (0); // indicate timeout to calling prog
-        }
-
-        if (selret > 0)
-        { // something's available
-
-            if (FD_ISSET(ttyfd, &readfds))
-            {
-                char kar;
-                int nread;
-                if ((nread = read(ttyfd, &kar, 1)) != 1)
-                {
-                    debug(DB_LOG, "READPKT ttyfd", 0, ttyfd);
-                    debug(DB_LOG, "  nread", 0, nread);
-                    return (-1);
-                }
-                x = kar;
-            }
-        }
-        //    debug(DB_LOG,"READPKT x",0,x);
-        #endif
-
+    {        
         COMSTAT ComStat;
         DWORD dwErrors;
         DWORD dwBytesRead;
@@ -669,16 +566,23 @@ int readpkt(struct k_data *k, UCHAR *p, int len, int fc)
             }
 
             // 3. ReadFile을 호출하여 데이터를 읽습니다.
+            int nread;
             if (ReadFile(ttyfd, buffer, bytesToRead, &dwBytesRead, NULL)) {
+                nread = dwBytesRead;
                 // 읽기 성공
-                printf("Read %lu bytes: %.*s\n", dwBytesRead, (int)dwBytesRead, buffer);
+                //debug(DB_LOG, "READPKT ttyfd", 0, (uintptr_t)ttyfd);
+                //debug(DB_LOG, "  nread", 0, nread);                
             } else {
                 // ReadFile 오류 처리 (예: GetLastError())
-                printf("ReadFile failed: %d\n", GetLastError());
+                lastError = GetLastError();
+                debug(DB_LOG, "ReadFile failed: ", 0, lastError);
+                return (-1);
             }
+            x = buffer[0];            
         } else {
             // 수신 데이터가 없습니다.
             //printf("No data in buffer.\n");
+            continue;
         }
         c = (k->parity) ? x & 0x7f : x & 0xff; /* Strip parity */
 
@@ -714,13 +618,19 @@ int readpkt(struct k_data *k, UCHAR *p, int len, int fc)
             *p = NUL; /* Terminate for printing */
             debug(DB_LOG, "READPKT return", 0, n);
             //        debug (DB_PKT, "RPKT", p2, n);
+#ifdef DEBUG
+            //debug(DB_HEX, "READPKT", p2, n);
+#endif /* DEBUG */            
             return (n);
         }
         else
         {                          /* Contents of packet */
             if (n++ > k->r_maxlen) /* Check length */
             {
-                debug(DB_MSG, "READPKT return=0", 0, 0);
+                debug(DB_MSG, "READPKT return=0..", 0, 0);
+#ifdef DEBUG
+                //debug(DB_HEX, "READPKT", p2, n);
+#endif /* DEBUG */            
                 return (0);
             }
             else
@@ -754,7 +664,6 @@ int tx_data(struct k_data *k, UCHAR *p, int n)
 #endif
     while (n > 0)
     { /* Keep trying till done */
-        //x = write(ttyfd, p, n);
         DWORD dwBytesWritten = 0; // 송신 완료된 바이트 수를 저장할 변수
 
         // 1. WriteFile 호출
