@@ -1,3 +1,12 @@
+/*
+ * windowsio.h - additional function for porting to MinGW32 (Windows) 
+ *
+ * Copyright (C) 2025 isdsi
+ * All rights reserved.
+ *
+ * This software is distributed under the terms of the original C-Kermit license.
+ */
+
 /* Unix platform.h for EK */
 
 #include <stdio.h>

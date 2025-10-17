@@ -12,13 +12,14 @@ make gccwin
 
 function FileTransfer{
     param (
-        $fileName
+        $fileName,
+        $baudRate
     )
     cd receiver
-    $resultReceiver = Start-Process -FilePath "powershell.exe" -ArgumentList "../ekswwin.exe COM20 9600 -w 3 -l 150 -d -d -r" -PassThru
+    $resultReceiver = Start-Process -FilePath "powershell.exe" -ArgumentList ("../ekswwin.exe COM20", $baudRate, " -w 3 -l 150 -r") -PassThru
     cd ..
     cd sender
-    $resultSender = Start-Process -FilePath "powershell.exe" -ArgumentList ("../ekswwin.exe COM10 9600 -w 3 -l 150 -d -d -s", $fileName) -PassThru
+    $resultSender = Start-Process -FilePath "powershell.exe" -ArgumentList ("../ekswwin.exe COM10", $baudRate, " -w 3 -l 150 -s", $fileName) -PassThru
     cd ..
     $resultReceiver | Wait-Process
     $resultSender | Wait-Process
@@ -26,7 +27,11 @@ function FileTransfer{
     Write-Host "sender exitCode" $resultSender.exitCode
 }
 
-FileTransfer("file.txt")
+Write-Host "Test file.txt"
+FileTransfer -fileName "file.txt" -baudRate 9600
+ 
+Write-Host "Test file1024_r.bin"
+FileTransfer -fileName "file1024_r.bin" -baudRate 115200
 
 Write-Host "Press a key:"
 Read-Host

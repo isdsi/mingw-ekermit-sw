@@ -1,4 +1,12 @@
 #define SIMULATED_RTT 0
+/*
+ * windowsio.c - additional function for porting to MinGW32 (Windows) 
+ *
+ * Copyright (C) 2025 isdsi
+ * All rights reserved.
+ *
+ * This software is distributed under the terms of the original C-Kermit license.
+ */
 
 /*
  * Sample system-dependent communications i/o routines for embedded
@@ -78,7 +86,7 @@ UCHAR i_buf[IBUFLEN + 8]; /* File output buffer */
 static HANDLE ttyfd = INVALID_HANDLE_VALUE;
 static char cCommName[MAX_PATH];
 static DWORD lastError = 0;
-static int ofile = -1;          /* File descriptors */
+static FILE *ofile = (FILE *)0;          /* File descriptors */
 static FILE *ifile = (FILE *)0; /* and pointers */
 
 void fprintf_date(FILE *fp)
@@ -240,6 +248,8 @@ int dodebug(int fc, UCHAR *label, UCHAR *sval, long nval)
                 fprintf(dp, "%02x", c);
             }
             fprintf(dp, "]\n");
+            /*
+            // cracked characters appears in powershell
             fprintf(dp, "%s[", (char *)label);
             for (i = 0; i < nval; i++)
             {
@@ -249,6 +259,7 @@ int dodebug(int fc, UCHAR *label, UCHAR *sval, long nval)
                 fprintf(dp, "%c", c);
             }
             fprintf(dp, "]\n");
+            */
             fprintf(dp, "  i=%d, nval=%ld\n", i, nval);
         }
         else
@@ -714,7 +725,7 @@ int openfile(struct k_data *k, UCHAR *s, int mode)
     switch (mode)
     {
     case 1: /* Read */
-        if (!(ifile = fopen((char *)s, "r")))
+        if (!(ifile = fopen((char *)s, "rb")))
         {
             debug(DB_LOG, "openfile read error", s, 0);
             return (X_ERROR);
@@ -727,8 +738,8 @@ int openfile(struct k_data *k, UCHAR *s, int mode)
         return (X_OK);
 
     case 2: /* Write (create) */
-        ofile = creat((char *)s, 0644);
-        if (ofile < 0)
+        ofile = fopen((char *)s, "wb");
+        if (!ofile)
         {
             debug(DB_LOG, "openfile write error", s, 0);
             return (X_ERROR);
@@ -738,8 +749,8 @@ int openfile(struct k_data *k, UCHAR *s, int mode)
 
 #ifdef COMMENT
     case 3: /* Append (not used) */
-        ofile = open(s, O_WRONLY | O_APPEND);
-        if (ofile < 0)
+        ofile = fopen((char *)s, "wb+");
+        if (!ofile)
         {
             debug(DB_LOG, "openfile append error", s, 0);
             return (X_ERROR);
@@ -929,7 +940,7 @@ int writefile(struct k_data *k, UCHAR *s, int n)
     if (k->binary)
     { /* Binary mode, just write it */
         debug(DB_HEX, "WHEX", s, n);
-        if (write(ofile, s, n) != n)
+        if (fwrite(s, 1, n, ofile) != n)
             rc = X_ERROR;
     }
     else
@@ -943,7 +954,7 @@ int writefile(struct k_data *k, UCHAR *s, int n)
             for (p = q, i = 0; ((*p) && (*p != (UCHAR)13)); p++, i++)
                 ;
             if (i > 0)
-                if (write(ofile, q, i) != i)
+                if (fwrite(q, 1, i, ofile) != i)
                     rc = X_ERROR;
             if (!*p)
                 break;
@@ -984,11 +995,11 @@ int closefile(struct k_data *k, UCHAR c, int mode)
         break;
     case 2: /* Closing output file */
     case 3:
-        if (ofile < 0) /* If not open */
+        if (!ofile) /* If not open */
             break;     /* do nothing but succeed */
         debug(DB_LOG, "closefile (output) name", k->filename, 0);
         debug(DB_LOG, "closefile (output) keep", 0, k->ikeep);
-        if (close(ofile) < 0)
+        if (fclose(ofile))
         { /* Try to close */
             rc = X_ERROR;
         }
