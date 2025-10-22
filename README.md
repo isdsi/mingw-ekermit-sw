@@ -5,6 +5,6 @@ Embedded Kermit Sliding Window enables file transfer using a sliding window over
 https://www.kermitproject.org/ek.html
 
 # Build & Test
-If you installed mingw64 in the default directory c:\mingw64\bin, you can build and run it directly with the following script. If the path is different, change it in the PowerShell script below.
+If you installed mingw64 in the default directory c:\mingw64\bin, you can build and run it directly with the following script. If the path is different, change it in the PowerShell script below. Please, check com port number in make_run.ps1
 
 ./make_run.ps1
