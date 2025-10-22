@@ -503,6 +503,31 @@ int inchk(struct k_data *k)
 }
 
 /*
+ * settimeout -- set timeout to wait receiving from communications devices
+ */
+int settimeout(int timeout_sec)
+{
+    // 예시 코드 (실제 구현 시 상세 오류 처리 필요)
+    static COMMTIMEOUTS timeouts = {0};
+    if (timeouts.ReadTotalTimeoutConstant == timeout_sec * 1000)
+    {
+        // no changes
+        return 1;
+    }
+
+    timeouts.ReadIntervalTimeout         = 0;
+    timeouts.ReadTotalTimeoutMultiplier  = 0;
+    timeouts.ReadTotalTimeoutConstant    = timeout_sec * 1000; // 5초 타임아웃
+    if (!SetCommTimeouts(ttyfd, &timeouts)) 
+    { 
+        /* 오류 처리 */ 
+        perror("settimeout(): SetCommTimeouts() serial port failed");
+        return (-1);        
+    }
+    // 이후 ReadFile 호출 시 5초간 대기 후 실패(0 바이트 읽기) 반환 가능
+}
+
+/*
  * R E A D P K T -- Read a Kermit packet from the communications device
  */
 /*
@@ -557,44 +582,28 @@ int readpkt(struct k_data *k, UCHAR *p, int len, int fc)
 
     while (1)
     {        
-        COMSTAT ComStat;
-        DWORD dwErrors;
-        DWORD dwBytesRead;
+        settimeout(k->r_timo);
+
         char buffer[256];
-
-        // 1. ClearCommError를 호출하여 버퍼 상태를 ComStat 구조체에 채웁니다.
-        ClearCommError(ttyfd, &dwErrors, &ComStat);
-
-        // 2. ComStat.cbInQue 멤버를 확인합니다.
-        if (ComStat.cbInQue > 0) {
-            // 수신 버퍼에 데이터가 있습니다!
-            //DWORD bytesToRead = ComStat.cbInQue;
-            DWORD bytesToRead = 1;
-            
-            // 버퍼 크기를 초과하지 않도록 조정
-            if (bytesToRead > sizeof(buffer)) {
-                bytesToRead = sizeof(buffer);
+        
+        // 1. ReadFile을 호출하여 데이터를 읽습니다.
+        DWORD nread;
+        if (ReadFile(ttyfd, buffer, 1, &nread, NULL)) {
+            lastError = GetLastError();
+            if (nread == 0 && lastError == 0) {
+                debug(DB_LOG, "READPKT timed out k->r_timo", 0, k->r_timo);
+                return (0); // indicate timeout to calling prog                    
             }
-
-            // 3. ReadFile을 호출하여 데이터를 읽습니다.
-            int nread;
-            if (ReadFile(ttyfd, buffer, bytesToRead, &dwBytesRead, NULL)) {
-                nread = dwBytesRead;
-                // 읽기 성공
-                //debug(DB_LOG, "READPKT ttyfd", 0, (uintptr_t)ttyfd);
-                //debug(DB_LOG, "  nread", 0, nread);                
-            } else {
-                // ReadFile 오류 처리 (예: GetLastError())
-                lastError = GetLastError();
-                debug(DB_LOG, "ReadFile failed: ", 0, lastError);
-                return (-1);
-            }
-            x = buffer[0];            
+            // 읽기 성공
+            //debug(DB_LOG, "READPKT ttyfd", 0, (uintptr_t)ttyfd);
+            //debug(DB_LOG, "  nread", 0, nread);                
         } else {
-            // 수신 데이터가 없습니다.
-            //printf("No data in buffer.\n");
-            continue;
+            // ReadFile 오류 처리 (예: GetLastError())
+            lastError = GetLastError();
+            debug(DB_LOG, "ReadFile failed: ", 0, lastError);
+            return (-1);
         }
+        x = buffer[0];     
         c = (k->parity) ? x & 0x7f : x & 0xff; /* Strip parity */
 
 #ifdef F_CTRLC
